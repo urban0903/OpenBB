@@ -1,0 +1,37 @@
+name: Build OpenBB (x86 C++ Core + C# WPF Client)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup MSVC x86 Developer Command Prompt
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x86
+
+      - name: Configure & Build NFSProStreet.TAScore.dll (x86)
+        run: |
+          cmake -S core -B core/build/x86-release -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build core/build/x86-release
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build OpenBB.exe (WPF x86)
+        run: |
+          dotnet publish client/OpenBB/OpenBB.csproj -c Release -r win-x86 --self-contained true -p:PublishSingleFile=true -o bin
+
+      - name: Upload OpenBB bin artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OpenBB-x86-Release
+          path: bin/
