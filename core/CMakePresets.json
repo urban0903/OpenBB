@@ -1,0 +1,48 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 24,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "clion-x86-release",
+      "displayName": "MSVC x86 Release (nfs.exe)",
+      "description": "32-bit MSVC build for NFS: ProStreet (nfs.exe)",
+      "generator": "Ninja",
+      "architecture": {
+        "value": "x86",
+        "strategy": "external"
+      },
+      "binaryDir": "${sourceDir}/build/x86-release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "clion-x86-debug",
+      "displayName": "MSVC x86 Debug (nfs.exe)",
+      "description": "32-bit MSVC debug build for NFS: ProStreet (nfs.exe)",
+      "generator": "Ninja",
+      "architecture": {
+        "value": "x86",
+        "strategy": "external"
+      },
+      "binaryDir": "${sourceDir}/build/x86-debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "build-x86-release",
+      "configurePreset": "clion-x86-release"
+    },
+    {
+      "name": "build-x86-debug",
+      "configurePreset": "clion-x86-debug"
+    }
+  ]
+}

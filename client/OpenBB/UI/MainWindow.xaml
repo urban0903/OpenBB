@@ -1,0 +1,213 @@
+<Window x:Class="OpenBB.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="OpenBB — NFS: ProStreet TAS Studio (v1.0)"
+        Width="980" Height="680"
+        MinWidth="880" MinHeight="600"
+        Background="{StaticResource BgDark}"
+        Foreground="{StaticResource FgText}"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="130"/>
+        </Grid.RowDefinitions>
+
+        <!-- Top Connection & Status Bar -->
+        <Border Grid.Row="0" Background="{StaticResource BgPanel}" BorderBrush="{StaticResource BorderDark}"
+                BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Vertical">
+                    <TextBlock x:Name="TxtProcStatus" Text="nfs.exe: Searching..." FontWeight="Bold" FontSize="14"/>
+                    <TextBlock x:Name="TxtCoreStatus" Text="Core: Not attached | SimState: -1 | Quant: -"
+                               Foreground="{StaticResource FgMuted}" FontFamily="Consolas" FontSize="12" Margin="0,2,0,0"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="BtnInject" Content="Attach &amp; Inject DLL" Background="#1F6FEB"
+                            FontWeight="SemiBold" Margin="0,0,8,0" Click="BtnInject_Click"/>
+                    <Button x:Name="BtnEject" Content="Unload Core" Margin="0,0,8,0" Click="BtnEject_Click"/>
+                    <CheckBox x:Name="ChkOverlay" Content="HUD Overlay (F8)" Margin="4,0,0,0"
+                              Checked="ChkOverlay_Changed" Unchecked="ChkOverlay_Changed"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Main TabControl -->
+        <TabControl Grid.Row="1" Background="{StaticResource BgPanel}" BorderBrush="{StaticResource BorderDark}">
+            <!-- TAB 1: Control & Live Telemetry -->
+            <TabItem Header="Control &amp; Telemetry">
+                <Grid Margin="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="430"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Left Column: Controls -->
+                    <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                        <GroupBox Header="Record / Replay" Foreground="{StaticResource FgText}" BorderBrush="{StaticResource BorderDark}" Padding="8" Margin="0,0,0,8">
+                            <StackPanel>
+                                <UniformGrid Columns="2" Margin="0,0,0,6">
+                                    <Button Content="1. Arm RECORD" Background="#238636" FontWeight="Bold" Margin="0,0,4,0" Click="BtnArmRec_Click"/>
+                                    <Button Content="2. Arm REPLAY" Background="#1F6FEB" FontWeight="Bold" Margin="4,0,0,0" Click="BtnArmRep_Click"/>
+                                </UniformGrid>
+                                <UniformGrid Columns="2">
+                                    <Button Content="Manual Finish" Margin="0,0,4,0" Click="BtnManualFinish_Click"/>
+                                    <Button Content="Cancel / Idle" Background="#6E2B2B" Margin="4,0,0,0" Click="BtnCancel_Click"/>
+                                </UniformGrid>
+                            </StackPanel>
+                        </GroupBox>
+
+                        <GroupBox Header="Frame Advance &amp; Turbo (F5 / F6 / F7)" Foreground="{StaticResource FgText}" BorderBrush="{StaticResource BorderDark}" Padding="8" Margin="0,0,0,8">
+                            <StackPanel>
+                                <UniformGrid Columns="3" Margin="0,0,0,6">
+                                    <Button x:Name="BtnPauseSim" Content="Pause (F5)" Margin="0,0,4,0" Click="BtnPauseSim_Click"/>
+                                    <Button Content="+1 Tick (F6)" Margin="2,0,2,0" Click="BtnStepTick_Click"/>
+                                    <Button x:Name="BtnTurbo" Content="Turbo (F7)" Margin="4,0,0,0" Click="BtnTurbo_Click"/>
+                                </UniformGrid>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="Stop / Pause at Tick:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <TextBox x:Name="TxtStopTick" Width="76" Text="0"/>
+                                    <CheckBox x:Name="ChkPauseAtTarget" Content="Auto-Pause" IsChecked="True" Margin="8,0,0,0"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </GroupBox>
+
+                        <GroupBox Header="GlobalClock Anchor (Scenario 2 -&gt; Scenario 1)" Foreground="{StaticResource FgText}" BorderBrush="{StaticResource BorderDark}" Padding="8" Margin="0,0,0,8">
+                            <StackPanel>
+                                <ComboBox x:Name="CmbClockMode" SelectedIndex="0" Margin="0,0,0,6" SelectionChanged="CmbClockMode_SelectionChanged">
+                                    <ComboBoxItem Content="Race Load Auto (Scenario 2 -&gt; Pause Restart)"/>
+                                    <ComboBoxItem Content="Current Pause Clock (Scenario 1)"/>
+                                    <ComboBoxItem Content="Custom GlobalClock (Manual)"/>
+                                </ComboBox>
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Custom (s):" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <TextBox x:Name="TxtCustomClock" Grid.Column="1" Text="10.000" LostFocus="TxtCustomClock_LostFocus"/>
+                                    <Button Grid.Column="2" Content="Reset Anchor" Margin="6,0,0,0" Click="BtnResetAnchor_Click"/>
+                                </Grid>
+                                <TextBlock x:Name="TxtAnchorInfo" Text="LoadAnchor: (waiting for race load) | PauseAnchor: -"
+                                           FontFamily="Consolas" FontSize="11" Foreground="{StaticResource FgMuted}"/>
+                            </StackPanel>
+                        </GroupBox>
+
+                        <GroupBox Header="Quantization &amp; Tape Files (.pstas)" Foreground="{StaticResource FgText}" BorderBrush="{StaticResource BorderDark}" Padding="8">
+                            <StackPanel>
+                                <CheckBox x:Name="ChkQuantReplay" Content="Enforce Vanilla Quantization on Replay ([00ABAED8]=0)" IsChecked="True" Margin="0,0,0,4" Checked="Options_Changed" Unchecked="Options_Changed"/>
+                                <CheckBox x:Name="ChkBypassRec" Content="Bypass Quantization on Record ([00ABAED8]=1)" IsChecked="False" Margin="0,0,0,8" Checked="Options_Changed" Unchecked="Options_Changed"/>
+                                <UniformGrid Columns="2">
+                                    <Button Content="Save Tape (.pstas)" Margin="0,0,4,0" Click="BtnSaveTape_Click"/>
+                                    <Button Content="Load Tape (.pstas)" Margin="4,0,0,0" Click="BtnLoadTape_Click"/>
+                                </UniformGrid>
+                            </StackPanel>
+                        </GroupBox>
+                    </StackPanel>
+
+                    <!-- Right Column: Live Telemetry -->
+                    <Border Grid.Column="1" Background="#161A22" BorderBrush="{StaticResource BorderDark}" BorderThickness="1" CornerRadius="6" Padding="12">
+                        <StackPanel>
+                            <TextBlock Text="LIVE TELEMETRY &amp; DETERMINISM MONITOR" FontWeight="Bold" Foreground="#58A6FF" Margin="0,0,0,8"/>
+                            <TextBlock x:Name="TxtTelMain" FontFamily="Consolas" FontSize="12.5" TextWrapping="Wrap" LineHeight="20"
+                                       Text="Attach NFSProStreet.TAScore.dll to view live telemetry."/>
+
+                            <Separator Background="{StaticResource BorderDark}" Margin="0,10,0,10"/>
+
+                            <TextBlock Text="INPUT AXES" FontWeight="SemiBold" Foreground="{StaticResource FgMuted}" FontSize="11" Margin="0,0,0,6"/>
+                            <Grid Margin="0,0,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="75"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="60"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Steer" FontFamily="Consolas"/>
+                                <ProgressBar x:Name="BarSteer" Grid.Column="1" Minimum="-1" Maximum="1" Height="14" Foreground="#58A6FF" Background="#232934"/>
+                                <TextBlock x:Name="LblSteer" Grid.Column="2" Text="+0.00" TextAlignment="Right" FontFamily="Consolas"/>
+                            </Grid>
+                            <Grid Margin="0,0,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="75"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="60"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Gas" FontFamily="Consolas"/>
+                                <ProgressBar x:Name="BarGas" Grid.Column="1" Minimum="0" Maximum="1" Height="14" Foreground="#3FB950" Background="#232934"/>
+                                <TextBlock x:Name="LblGas" Grid.Column="2" Text="0.00" TextAlignment="Right" FontFamily="Consolas"/>
+                            </Grid>
+                            <Grid Margin="0,0,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="75"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="60"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Brake" FontFamily="Consolas"/>
+                                <ProgressBar x:Name="BarBrake" Grid.Column="1" Minimum="0" Maximum="1" Height="14" Foreground="#F85149" Background="#232934"/>
+                                <TextBlock x:Name="LblBrake" Grid.Column="2" Text="0.00" TextAlignment="Right" FontFamily="Consolas"/>
+                            </Grid>
+                            <Grid Margin="0,0,0,4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="75"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="60"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Handbrake" FontFamily="Consolas"/>
+                                <ProgressBar x:Name="BarHb" Grid.Column="1" Minimum="0" Maximum="1" Height="14" Foreground="#D29922" Background="#232934"/>
+                                <TextBlock x:Name="LblHb" Grid.Column="2" Text="0.00" TextAlignment="Right" FontFamily="Consolas"/>
+                            </Grid>
+
+                            <Separator Background="{StaticResource BorderDark}" Margin="0,10,0,10"/>
+
+                            <TextBlock x:Name="TxtDesyncBanner" Text="DETERMINISM STATUS: WAITING"
+                                       FontFamily="Consolas" FontWeight="Bold" FontSize="13" Foreground="{StaticResource FgMuted}"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- TAB 2: Tape Editor (Piano Roll) -->
+            <TabItem Header="Tape Editor (Input Frames)">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <Button Content="Refresh From Memory" Margin="0,0,8,0" Click="BtnRefreshTape_Click"/>
+                        <Button Content="Apply Changes to Memory" Background="#238636" Margin="0,0,8,0" Click="BtnApplyTape_Click"/>
+                        <Button Content="Rollback (Fast-Forward) to Selected Tick" Background="#1F6FEB" Margin="0,0,8,0" Click="BtnRollbackSelected_Click"/>
+                        <TextBlock x:Name="TxtTapeSummary" Text="Frames: 0" VerticalAlignment="Center" FontFamily="Consolas" Foreground="{StaticResource FgMuted}"/>
+                    </StackPanel>
+
+                    <DataGrid x:Name="GridTape" Grid.Row="1" AutoGenerateColumns="False"
+                              Background="#161A22" Foreground="#111111" RowBackground="#E6EDF3" AlternatingRowBackground="#D8E1EC"
+                              CanUserAddRows="False" CanUserDeleteRows="False" FontFamily="Consolas" FontSize="11.5">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Tick" Binding="{Binding Tick}" IsReadOnly="True" Width="65"/>
+                            <DataGridTextColumn Header="IGT (s)" Binding="{Binding IgtText}" IsReadOnly="True" Width="75"/>
+                            <DataGridTextColumn Header="P[0] (+24)" Binding="{Binding F0, StringFormat=F3}" Width="82"/>
+                            <DataGridTextColumn Header="P[1] (+28)" Binding="{Binding F1, StringFormat=F3}" Width="82"/>
+                            <DataGridTextColumn Header="P[3] (+34)" Binding="{Binding F3, StringFormat=F3}" Width="82"/>
+                            <DataGridTextColumn Header="P[4] (+38)" Binding="{Binding F4, StringFormat=F3}" Width="82"/>
+                            <DataGridTextColumn Header="HB (+1854)" Binding="{Binding Hb, StringFormat=F3}" Width="82"/>
+                            <DataGridTextColumn Header="Shift" Binding="{Binding Shift}" Width="60"/>
+                            <DataGridTextColumn Header="Flags (3C/30/6C/6D)" Binding="{Binding FlagsHex}" IsReadOnly="True" Width="135"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <!-- Bottom Log Console -->
+        <TextBox x:Name="TxtLog" Grid.Row="2" Margin="0,10,0,0" IsReadOnly="True"
+                 VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                 FontFamily="Consolas" FontSize="11.5" Background="#0D1117" Foreground="#C9D1D9"/>
+    </Grid>
+</Window>
